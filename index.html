@@ -138,7 +138,10 @@ nav button.on b{filter:none;transform:scale(1.15)}
 .meter .ok{fill:none;stroke:var(--leaf);stroke-width:10;stroke-linecap:round}
 .meter .needle{stroke:var(--coral);stroke-width:5;stroke-linecap:round;transition:transform .12s}
 .meter .hub{fill:var(--ink)}
-.strings4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.strings4{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
+.sbtn.sel{outline:4px solid var(--coral);outline-offset:1px}
+.sbtn.auto{font-size:1rem}
+.tread{transition:opacity .3s}.tread.stale{opacity:.35}
 .sbtn{border:0;border-radius:16px;padding:12px 4px;background:var(--bg);font-weight:700;font-size:1.4rem;box-shadow:0 3px 0 var(--line)}
 .sbtn small{display:block;font-size:.7rem;color:var(--muted);font-weight:500}
 .sbtn.near{outline:3px solid var(--sun)}
@@ -256,8 +259,8 @@ nav button.on b{filter:none;transform:scale(1.15)}
     <h2>Tuner</h2>
     <div class="mission" data-for="tune"></div>
     <div class="card">
-      <div class="tnote" id="tNote">🎵</div>
-      <div class="tfreq" id="tFreq">Start the mic tuner and pluck one string</div>
+      <div class="tread" id="tRead"><div class="tnote" id="tNote">🎵</div>
+      <div class="tfreq" id="tFreq">Start the mic tuner and pluck one string</div></div>
       <svg class="meter" viewBox="0 0 200 110" aria-hidden="true">
         <path class="arc" d="M20 100 A80 80 0 0 1 180 100"/>
         <path class="ok" d="M89.6 20.7 A80 80 0 0 1 110.4 20.7"/>
@@ -268,12 +271,14 @@ nav button.on b{filter:none;transform:scale(1.15)}
       <div class="thint" id="tHint"></div>
       <p class="muted" id="tMicNote" hidden style="text-align:center;font-size:.9rem"></p>
       <div class="level"><i id="tLevel"></i></div>
+      <div class="muted" style="text-align:center;font-weight:600;margin-top:10px">Which string are you tuning?</div>
       <div class="strings4" id="tStrings"></div>
       <div class="row" style="justify-content:center">
         <button class="btn primary big" id="tMic">🎤 Start mic tuner</button>
+        <button class="btn teal" id="tHear">🔊 Hear note</button>
         <button class="btn" id="tEar" disabled title="Play all 4 reference notes first">I tuned by ear ✓</button>
       </div>
-      <p class="muted" style="font-size:.85rem;margin-bottom:0">Tap a string button to hear its note. In mic mode the tuner finds the closest string for you. If a note is too low (♭), tighten the peg; if it is too high (♯), loosen it. Your mic audio is processed on your device and never leaves it.</p>
+      <p class="muted" style="font-size:.85rem;margin-bottom:0">Pick the string you are tuning, or leave it on <b>Auto</b> to let the tuner find the closest string. <b>🔊 Hear note</b> plays the right pitch for the string you picked. If a note is too low (♭), tighten the peg; if it is too high (♯), loosen it. Your mic audio is processed on your device and never leaves it.</p>
     </div>
   </section>
 
@@ -599,9 +604,9 @@ function stopMic(){
   mic=null;
 }
 // Normalised autocorrelation pitch detector (good for 140–1100 Hz)
-function detectPitch(buf, sr){
+function detectPitch(buf, sr, minRms=0.01){
   const n=buf.length; let rms=0; for(let i=0;i<n;i++) rms+=buf[i]*buf[i];
-  rms=Math.sqrt(rms/n); if(rms<0.01) return null;
+  rms=Math.sqrt(rms/n); if(rms<minRms) return null;
   const minL=Math.floor(sr/1100), maxL=Math.min(Math.floor(sr/140), (n>>1)-2), W=n-maxL-2;
   const c=new Float32Array(maxL+2); let best=0;
   for(let L=minL-1; L<=maxL+1; L++){
@@ -610,7 +615,7 @@ function detectPitch(buf, sr){
     c[L]=s/Math.sqrt(e1*e2+1e-12);
     if(L>=minL && L<=maxL && c[L]>best) best=c[L];
   }
-  if(best<0.8) return null;
+  if(best<0.75) return null;
   let L0=-1;
   for(let L=minL; L<=maxL; L++){ if(c[L]>=0.9*best && c[L]>=c[L-1] && c[L]>=c[L+1]){ L0=L; break; } }
   if(L0<0) return null;
@@ -789,58 +794,103 @@ $('#cgrid').addEventListener('click', e=>{
 /* ================= TUNER ================= */
 const MIC_BLOCKED='This page cannot use the microphone here. Tune by ear with the 🔊 string buttons below, or open Uke Quest from its secure web address (https) to use the mic tuner.';
 
-const TS = {played:new Set(), tuned:new Set(), hold:{}, hist:[], frame:0};
+const TS = {played:new Set(), tuned:new Set(), hold:{}, hist:[], frame:0, target:-1, floor:0.002, lastSum:0, sameSince:0, lastSeen:0, lastRestart:0};
 const STR = [{n:'G',m:67},{n:'C',m:60},{n:'E',m:64},{n:'A',m:69}];
 const NOTE_NAMES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 function renderTuner(){
-  $('#tStrings').innerHTML = STR.map((s,i)=>`<button class="sbtn ${TS.tuned.has(i)?'tuned':''}" data-s="${i}">${s.n}<small>${s.n}${Math.floor(s.m/12)-1} · ${mtof(s.m).toFixed(0)} Hz 🔊</small></button>`).join('');
+  $('#tStrings').innerHTML = `<button class="sbtn auto ${TS.target<0?'sel':''}" data-s="-1">Auto<small>finds it</small></button>` +
+    STR.map((s,i)=>`<button class="sbtn ${TS.target===i?'sel':''} ${TS.tuned.has(i)?'tuned':''}" data-s="${i}">${s.n}<small>${mtof(s.m).toFixed(0)} Hz</small></button>`).join('');
+  const t=TS.target;
+  $('#tHear').textContent = t<0 ? '🔊 Hear note' : `🔊 Hear ${STR[t].n}`;
+  $('#tHear').title = t<0 ? 'Pick a string first' : '';
   $('#tEar').disabled = TS.played.size<4;
   $('#tMic').textContent = mic ? '⏹ Stop mic' : '🎤 Start mic tuner';
 }
+function playRef(i){ tone(mtof(STR[i].m), 2.2); TS.played.add(i); $('#tEar').disabled = TS.played.size<4; }
 $('#tStrings').addEventListener('click', e=>{
   const b=e.target.closest('[data-s]'); if(!b) return;
-  const i=+b.dataset.s; tone(mtof(STR[i].m), 2.2); TS.played.add(i);
-  $('#tEar').disabled = TS.played.size<4;
+  ac(); TS.target=+b.dataset.s; TS.hist=[]; TS.hold={};
+  renderTuner();
+  if(TS.target>=0 && !mic) playRef(TS.target);   // with the mic off, picking a string also plays its note
 });
+$('#tHear').onclick = () => { ac(); if(TS.target<0){ toast('Pick a string first (G, C, E or A)'); return; } playRef(TS.target); };
 $('#tEar').onclick = () => tuneComplete();
 function tuneComplete(){
   if(!S.flags.tuned){ S.flags.tuned=true; save(); addXP(10); }
   toast('🎯 All tuned up!'); checkBadges(); missionCheck('tune', true);
 }
-$('#tMic').onclick = async () => {
-  if(mic){ tunerStop(); return; }
-  try{ await getMic(); }catch(e){ const n=$('#tMicNote'); n.textContent=MIC_BLOCKED; n.hidden=false; toast('🎤 Microphone not available here'); return; }
-  TS.hist=[]; TS.hold={}; renderTuner(); tunerLoop();
-};
-function tunerStop(){ if(curView==='tuner' || mic){ stopMic(); } $('#tNeedle').style.transform='rotate(0deg)'; if($('#tMic')) $('#tMic').textContent='🎤 Start mic tuner'; }
+async function startTunerMic(){
+  try{ await getMic(); }catch(e){ const n=$('#tMicNote'); n.textContent=MIC_BLOCKED; n.hidden=false; toast('🎤 Microphone not available here'); return false; }
+  $('#tMicNote').hidden=true;
+  mic.stream.getAudioTracks().forEach(t=>t.addEventListener('ended', ()=>{ if(curView==='tuner'){ stopMic(); renderTuner(); setTHint('The mic was turned off. Tap Start mic tuner again.'); } }));
+  TS.hist=[]; TS.hold={}; TS.floor=0.002; TS.lastSum=0; TS.sameSince=0; TS.lastSeen=0;
+  renderTuner(); tunerLoop(); return true;
+}
+$('#tMic').onclick = async () => { ac(); if(mic){ tunerStop(); renderTuner(); return; } await startTunerMic(); };
+function tunerStop(){ stopMic(); $('#tNeedle').style.transform='rotate(0deg)'; if($('#tMic')) $('#tMic').textContent='🎤 Start mic tuner'; }
+function setTHint(t, ok){ const h=$('#tHint'); h.textContent=t; h.style.color = ok ? 'var(--leaf)' : 'var(--ink)'; }
+// iPadOS can pause audio (e.g. after a notification or switching apps): any tap resumes it
+document.addEventListener('pointerdown', ()=>{ if(ctx && ctx.state!=='running' && ctx.state!=='closed') ctx.resume(); }, true);
 function tunerLoop(){
   if(!mic) return;
   micRAF = requestAnimationFrame(tunerLoop);
   if((TS.frame++)%2) return;
+  const now=performance.now();
+  if(ctx.state!=='running'){ setTHint('⏸ The iPad paused the sound. Tap anywhere to continue.'); $('#tRead').classList.add('stale'); return; }
   mic.an.getFloatTimeDomainData(mic.buf);
-  $('#tLevel').style.width = Math.min(100, rmsTail(mic.buf,1024)*600)+'%';
-  const f = detectPitch(mic.buf, ctx.sampleRate);
-  if(!f){ TS.hist=[]; $('#tHint').textContent = 'Pluck a string…'; $$('.sbtn').forEach(b=>b.classList.remove('near')); return; }
+  // Watchdog: if the mic keeps handing back the exact same (non-silent) samples, the input froze; reconnect once
+  let chk=0; for(let i=0;i<mic.buf.length;i+=61) chk+=mic.buf[i];
+  if(chk!==0 && chk===TS.lastSum){
+    if(!TS.sameSince) TS.sameSince=now;
+    else if(now-TS.sameSince>1500 && now-TS.lastRestart>10000){ TS.lastRestart=now; stopMic(); startTunerMic(); return; }
+  } else { TS.lastSum=chk; TS.sameSince=0; }
+  const r=rmsTail(mic.buf, mic.buf.length);
+  const db=20*Math.log10(r+1e-9);
+  $('#tLevel').style.width = Math.max(0,Math.min(100,(db+70)*1.8))+'%';
+  // Adaptive loudness gate: listen for anything clearly above the room's background noise
+  const gate=Math.max(0.0012, TS.floor*2.5);
+  const f = r>gate ? detectPitch(mic.buf, ctx.sampleRate, 0) : null;
+  if(!f){
+    TS.floor = r<TS.floor ? r : TS.floor + (r-TS.floor)*0.01;
+    TS.hist=[];
+    if(now-TS.lastSeen>500){
+      $('#tRead').classList.add('stale');
+      setTHint(TS.target>=0 ? `Listening… pluck the ${STR[TS.target].n} string` : 'Listening… pluck a string');
+      $$('.sbtn').forEach(b=>b.classList.remove('near'));
+    }
+    return;
+  }
+  TS.lastSeen=now; $('#tRead').classList.remove('stale');
   TS.hist.push(f); if(TS.hist.length>5) TS.hist.shift();
   const fm = [...TS.hist].sort((a,b)=>a-b)[TS.hist.length>>1];
   const midi = 69+12*Math.log2(fm/440);
-  let bi=0, bc=1e9; STR.forEach((s,i)=>{ const c=(midi-s.m)*100; if(Math.abs(c)<Math.abs(bc)){ bc=c; bi=i; } });
-  let cents, label;
-  if(Math.abs(bc)<=350){ cents=bc; label=STR[bi].n; }
-  else { const r=Math.round(midi); cents=(midi-r)*100; label=NOTE_NAMES[((r%12)+12)%12]; bi=-1; }
+  const heard = NOTE_NAMES[((Math.round(midi)%12)+12)%12];
+  let bi, cents, label;
+  if(TS.target>=0){
+    // Manual: always compare with the chosen string (folded to the nearest octave, ignores harmonics)
+    bi=TS.target; cents=(midi-STR[bi].m)*100;
+    while(cents>600) cents-=1200; while(cents<-600) cents+=1200;
+    label=STR[bi].n;
+  } else {
+    bi=0; let bc=1e9; STR.forEach((s,i)=>{ const c=(midi-s.m)*100; if(Math.abs(c)<Math.abs(bc)){ bc=c; bi=i; } });
+    if(Math.abs(bc)<=350){ cents=bc; label=STR[bi].n; }
+    else { const rr=Math.round(midi); cents=(midi-rr)*100; label=heard; bi=-1; }
+  }
   $('#tNote').textContent = label;
-  $('#tFreq').textContent = `${fm.toFixed(1)} Hz · ${cents>0?'+':''}${cents.toFixed(0)} cents`;
+  $('#tFreq').textContent = `hearing ${heard} · ${fm.toFixed(1)} Hz · ${cents>0?'+':''}${cents.toFixed(0)} cents`;
   $('#tNeedle').style.transform = `rotate(${Math.max(-60,Math.min(60,cents*1.2))}deg)`;
-  const inTune = Math.abs(cents)<7;
-  $('#tHint').textContent = bi<0 ? 'That\'s not close to a uke string yet' : inTune ? 'Perfect! ✨' : cents<0 ? (cents<-100?'Way too low: tighten a lot ⬆️':'Too low: tighten a little ⬆️') : (cents>100?'Way too high: loosen a lot ⬇️':'Too high: loosen a little ⬇️');
-  $('#tHint').style.color = inTune ? 'var(--leaf)' : 'var(--ink)';
-  $$('.sbtn').forEach((b,i)=>b.classList.toggle('near', i===bi));
+  const inTune = Math.abs(cents)<7, steps=Math.round(Math.abs(cents)/100);
+  setTHint(bi<0 ? 'That\'s not close to a uke string yet. Pick the string you are tuning above.'
+    : inTune ? 'Perfect! ✨'
+    : cents<0 ? (steps>=1 ? `Too low by about ${steps} note${steps>1?'s':''}: tighten ⬆️` : 'A little low: tighten slightly ⬆️')
+              : (steps>=1 ? `Too high by about ${steps} note${steps>1?'s':''}: loosen ⬇️` : 'A little high: loosen slightly ⬇️'), inTune);
+  $$('.sbtn[data-s]').forEach(b=>b.classList.toggle('near', +b.dataset.s===bi && TS.target<0));
   if(bi>=0){
-    const now=performance.now();
     if(inTune){
       TS.hold[bi] = TS.hold[bi]||now;
       if(now-TS.hold[bi]>600 && !TS.tuned.has(bi)){
-        TS.tuned.add(bi); $$('.sbtn')[bi].classList.add('tuned'); toast(`✅ ${STR[bi].n} string in tune`);
+        TS.tuned.add(bi); const el=$(`.sbtn[data-s="${bi}"]`); if(el) el.classList.add('tuned');
+        toast(`✅ ${STR[bi].n} string in tune`);
         if(TS.tuned.size===4) tuneComplete();
       }
     } else TS.hold[bi]=0;

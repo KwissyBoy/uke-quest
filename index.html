@@ -112,6 +112,15 @@ nav button.on b{filter:none;transform:scale(1.15)}
 .node .s{font-size:.85rem;color:var(--muted)}
 .node:nth-child(4n+2){padding-left:40px}.node:nth-child(4n+3){padding-left:80px}.node:nth-child(4n+4){padding-left:40px}
 .stars{color:#f0a800;letter-spacing:1px}
+.node .go{color:var(--coral)}
+.xcard{background:linear-gradient(135deg,#c0392b 0%,#a8323e 45%,#1f7a4d 100%);color:#fff;border-radius:22px;padding:16px;margin:14px 0;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.xcard::after{content:"❄ ❅ ❆ ❄ ❅";position:absolute;top:8px;right:12px;opacity:.35;font-size:1.1rem;letter-spacing:6px}
+.xhead{display:flex;gap:12px;align-items:center}.xem{font-size:2.6rem}
+.xcard h2{margin:0;color:#fff}.xcard p{margin:4px 0 0;color:#fff3f0}
+.xcard .node .t{color:#fff}.xcard .node .s{color:#ffe9e4}.xcard .stars{color:#ffd166}.xcard .node .go{color:#ffd166}
+.xcard .node.cur .orb{background:#ffd166;border-color:#e0a800;box-shadow:0 6px 0 #b38600}
+.xpath{padding:8px 0 0}
+.shead{margin:10px 0 0}
 
 /* sheet */
 .overlay{position:fixed;inset:0;background:rgba(20,20,35,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
@@ -165,6 +174,9 @@ nav button.on b{filter:none;transform:scale(1.15)}
 .bigchord .nx h3{font-size:1.1rem;margin:0}
 .countin{font-size:3rem;font-weight:700;color:var(--coral);min-height:1.2em}
 .tappad{margin:12px auto 0;max-width:420px;height:110px;border-radius:22px;border:4px dashed var(--teal);display:grid;place-items:center;font-weight:600;color:var(--teal);user-select:none;touch-action:manipulation}
+.heard{width:18px;height:18px;border-radius:50%;background:var(--line);display:inline-block}
+.heard.on{animation:heard .35s}
+@keyframes heard{0%{background:var(--coral);transform:scale(1.5)}100%{background:var(--line)}}
 .tappad.flash{background:var(--teal);color:#fff}
 .result{font-size:1.2rem;font-weight:600;min-height:1.5em}
 .seg{display:inline-flex;background:var(--bg);border-radius:14px;padding:4px;gap:4px}
@@ -186,7 +198,10 @@ nav button.on b{filter:none;transform:scale(1.15)}
 .meas .dots i.on{background:var(--coral)}
 .meas.act{border-color:var(--coral);background:var(--card)}
 .meas.past{opacity:.55}
-.playtop{position:sticky;top:64px;z-index:5;background:var(--bg);padding:6px 0}
+.playtop{background:var(--bg);padding:6px 0}
+#songPlayView.playing .playtop{position:sticky;top:calc(64px + env(safe-area-inset-top,0px));z-index:5}
+.countin.msg{font-size:1.05rem;font-weight:600;color:var(--muted);min-height:0;margin:4px 0}
+@media (max-width:600px){ .playtop .bigchord .one{width:96px} .playtop .bigchord .one h3{font-size:1.5rem} .playtop .bigchord .nx{width:64px} .playtop .countin{font-size:2rem;min-height:1.1em} }
 
 /* games */
 .gamegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
@@ -226,6 +241,56 @@ nav button.on b{filter:none;transform:scale(1.15)}
 .hero .ring{flex:none}
 .hero h2{margin:0}
 @media (max-width:420px){ .brand{font-size:1.05rem} .tnote{font-size:4rem} .slot b{font-size:1.5rem} .node:nth-child(4n+3){padding-left:56px} .node:nth-child(4n+2),.node:nth-child(4n+4){padding-left:28px} }
+
+/* ===== iPad landscape layout ===== */
+[hidden]{display:none!important}
+.sheetmusic .ln{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sheetmusic .meas{min-width:0}
+:root{--rail:96px}
+body{padding-bottom:0;padding-left:calc(var(--rail) + env(safe-area-inset-left,0px))}
+.wrap{max-width:1240px;padding-left:24px;padding-right:max(24px,env(safe-area-inset-right,0px));padding-bottom:32px}
+.hdr{max-width:1240px;padding-left:24px;padding-right:max(24px,env(safe-area-inset-right,0px))}
+.xpwrap{max-width:520px}
+nav{top:0;bottom:0;right:auto;width:calc(var(--rail) + env(safe-area-inset-left,0px));border-top:0;border-right:2px solid var(--line);padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+nav .in{flex-direction:column;justify-content:center;height:100%;gap:4px}
+nav button{flex:0 0 auto;padding:10px 0;font-size:.8rem;border-radius:16px;margin:0 8px}
+nav button b{font-size:1.7rem}
+nav button.on{background:var(--bg)}
+/* learn */
+.lgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
+.lgrid>.lcol:first-child{position:sticky;top:76px}
+.jhead{margin-top:14px}
+/* tuner */
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.tgrid .strings4{grid-template-columns:repeat(5,1fr)}
+.tgrid .sbtn{padding:16px 4px;font-size:1.6rem}
+/* strum */
+.sgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+.sgrid .card{margin:0}
+.sgrid .stage .bigchord .one{width:130px}
+/* songs */
+.songlist{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+.shead{grid-column:1/-1}
+.pgrid{display:grid;grid-template-columns:380px minmax(0,1fr);gap:20px;align-items:start}
+.pcol{position:sticky;top:76px}
+.pcol .card{margin:12px 0 0}
+#songPlayView.playing .playtop,.playtop{position:static}
+.pcol .playtop .row{justify-content:flex-start!important}
+.pgrid .sheetmusic{margin:0}
+.meas{flex:1 1 150px}
+/* games */
+.opts{grid-template-columns:repeat(4,1fr)}
+#gPlay .card{max-width:820px;margin-left:auto;margin-right:auto}
+/* lesson sheet as a centred dialog */
+.overlay{align-items:center;padding:24px}
+.sheet{border-radius:24px;max-width:860px;max-height:86vh}
+.sheet .step .minichords button{width:110px}
+/* portrait: ask to rotate */
+#rotate{display:none;position:fixed;inset:0;z-index:200;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#rotate .rot{font-size:5rem;animation:turn 2s ease-in-out infinite}
+@keyframes turn{0%,20%{transform:rotate(0)}50%,70%{transform:rotate(-90deg)}100%{transform:rotate(-90deg)}}
+@media (orientation:portrait){ #rotate{display:flex} }
+@media (prefers-reduced-motion:reduce){ #rotate .rot{animation:none} }
 </style>
 </head>
 <body>
@@ -237,13 +302,17 @@ nav button.on b{filter:none;transform:scale(1.15)}
 
 <main class="wrap">
   <!-- LEARN -->
-  <section class="view on" id="v-learn">
+  <section class="view on" id="v-learn"><div class="lgrid"><div class="lcol">
     <div class="hero">
       <svg class="ring" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="8"/><circle id="goalRing" cx="32" cy="32" r="26" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4" transform="rotate(-90 32 32)"/><text id="goalTxt" x="32" y="37" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" font-family="Fredoka,sans-serif">0</text></svg>
       <div><h2 id="heroTitle">Aloha! 🤙</h2><div id="heroSub">Daily goal: earn 50 XP</div></div>
     </div>
+    <div id="xmasTop"></div>
+    </div><div class="lcol">
+    <h2 class="jhead">Ukulele journey</h2>
     <div class="path" id="path"></div>
-  </section>
+    <div id="xmasBottom"></div>
+  </div></div></section>
 
   <!-- CHORDS -->
   <section class="view" id="v-chords">
@@ -258,7 +327,7 @@ nav button.on b{filter:none;transform:scale(1.15)}
   <section class="view" id="v-tuner">
     <h2>Tuner</h2>
     <div class="mission" data-for="tune"></div>
-    <div class="card">
+    <div class="card tgrid"><div class="tleft">
       <div class="tread" id="tRead"><div class="tnote" id="tNote">🎵</div>
       <div class="tfreq" id="tFreq">Start the mic tuner and pluck one string</div></div>
       <svg class="meter" viewBox="0 0 200 110" aria-hidden="true">
@@ -271,6 +340,7 @@ nav button.on b{filter:none;transform:scale(1.15)}
       <div class="thint" id="tHint"></div>
       <p class="muted" id="tMicNote" hidden style="text-align:center;font-size:.9rem"></p>
       <div class="level"><i id="tLevel"></i></div>
+      </div><div class="tright">
       <div class="muted" style="text-align:center;font-weight:600;margin-top:10px">Which string are you tuning?</div>
       <div class="strings4" id="tStrings"></div>
       <div class="row" style="justify-content:center">
@@ -279,14 +349,14 @@ nav button.on b{filter:none;transform:scale(1.15)}
         <button class="btn" id="tEar" disabled title="Play all 4 reference notes first">I tuned by ear ✓</button>
       </div>
       <p class="muted" style="font-size:.85rem;margin-bottom:0">Pick the string you are tuning, or leave it on <b>Auto</b> to let the tuner find the closest string. <b>🔊 Hear note</b> plays the right pitch for the string you picked. If a note is too low (♭), tighten the peg; if it is too high (♯), loosen it. Your mic audio is processed on your device and never leaves it.</p>
-    </div>
+    </div></div>
   </section>
 
   <!-- STRUM -->
   <section class="view" id="v-strum">
     <h2>Strum Trainer</h2>
     <div class="mission" data-for="strum"></div>
-    <div class="card">
+    <div class="sgrid"><div class="card">
       <div class="row" id="sPatterns"></div>
       <div class="row" style="margin-top:12px">
         <label>Tempo <input type="range" id="sBpm" min="40" max="140" value="70"> <b id="sBpmV">70</b> BPM</label>
@@ -297,7 +367,7 @@ nav button.on b{filter:none;transform:scale(1.15)}
         <label><input type="checkbox" id="sClick" checked> Click</label>
       </div>
       <p class="muted" id="sModeHelp" style="font-size:.85rem;margin:8px 0 0"></p>
-      <div class="row" id="sSensRow" style="margin-top:6px" hidden><label>Mic sensitivity <input type="range" id="sSens" min="0" max="100" value="55"></label><div class="level" style="margin:0;width:120px"><i id="sLevel"></i></div></div>
+      <div class="row" id="sSensRow" style="margin-top:6px" hidden><label>Mic sensitivity <input type="range" id="sSens" min="0" max="100" value="55"></label><div class="level" style="margin:0;width:120px"><i id="sLevel"></i></div><span class="heard" id="sHeard" title="Flashes when a strum is heard"></span><span class="muted" style="font-size:.85rem">strum heard</span></div>
     </div>
     <div class="card stage">
       <div class="bigchord" id="sChordView"></div>
@@ -306,20 +376,21 @@ nav button.on b{filter:none;transform:scale(1.15)}
       <div class="result" id="sResult"></div>
       <button class="btn primary big" id="sGo">▶ Start</button>
       <div class="tappad" id="sPad" hidden>TAP here on each strum (or press Space)</div>
-    </div>
+    </div></div>
   </section>
 
   <!-- SONGS -->
   <section class="view" id="v-songs">
     <div id="songListView">
       <h2>Songbook</h2>
-      <p class="muted">Classic public-domain songs. The app counts you in, highlights each bar, and can strum along with you.</p>
+      <p class="muted">Christmas carols and other classic songs, all public domain. The app counts you in, highlights each bar, and can strum along with you.</p>
       <div class="songlist" id="songList"></div>
     </div>
     <div id="songPlayView" hidden>
       <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn" id="spBack">← Songs</button><span class="muted" id="spMeta"></span></div>
       <h2 id="spTitle"></h2>
       <div class="mission" data-for="song"></div>
+      <div class="pgrid"><div class="pcol">
       <div class="playtop">
         <div class="bigchord" id="spChord"></div>
         <div class="countin" id="spCount" style="text-align:center"></div>
@@ -330,7 +401,9 @@ nav button.on b{filter:none;transform:scale(1.15)}
           <button class="btn primary" id="spGo">▶ Play</button>
         </div>
       </div>
-      <div class="card sheetmusic" id="spSheet"></div>
+      <div class="card" id="spLearn"></div>
+      </div>
+      <div class="card sheetmusic" id="spSheet"></div></div>
     </div>
   </section>
 
@@ -360,6 +433,7 @@ nav button.on b{filter:none;transform:scale(1.15)}
   <button data-v="games"><b>🎲</b>Games</button>
   <button data-v="me"><b>🏅</b>Me</button>
 </div></nav>
+<div id="rotate" role="alert"><div class="rot">📱</div><h2>Turn your iPad sideways</h2><p>Uke Quest is designed for landscape mode.</p></div>
 <div id="toasts"></div>
 <canvas id="fx"></canvas>
 
@@ -380,9 +454,10 @@ const CHORDS = {
   A:  {f:[2,1,0,0], fg:[2,1,0,0], t:'maj', tip:'Middle finger on G2, index on C1.'},
   A7: {f:[0,1,0,0], fg:[0,1,0,0], t:'7th', tip:'One finger: index on the 1st fret of the C string.'},
   E7: {f:[1,2,0,2], fg:[1,2,0,3], t:'7th', tip:'Index on G1, middle on C2, ring on A2.'},
+  D7: {f:[2,2,2,3], fg:[1,1,1,2], t:'7th', tip:'Index finger lies flat across G, C and E at fret 2 (a mini barre), middle finger on A3.', barre:{fret:2,from:0,to:2}},
   Bb: {f:[3,2,1,1], fg:[3,2,1,1], t:'maj', tip:'Your index finger lies flat across E and A at fret 1 (a barre), middle on C2, ring on G3. The boss chord!', barre:{fret:1,from:2,to:3}},
 };
-const CHORD_ORDER = ['C','Am','F','G','G7','C7','Em','Dm','D','A','A7','E7','Bb'];
+const CHORD_ORDER = ['C','Am','F','G','G7','C7','Em','Dm','D','D7','A','A7','E7','Bb'];
 
 const PATTERNS = {
   slow:   {name:'Slow Downs',  slots:['D','','','','D','','','']},
@@ -391,10 +466,46 @@ const PATTERNS = {
   island: {name:'Island Strum 🏝', slots:['D','','D','U','','U','D','U']},
   folk:   {name:'Folk',        slots:['D','','D','U','D','','D','U']},
 };
-const PROGRESSIONS = ['C','Am','C Am','Am F','C F','C G7','C Am F G7','C G Am F','C F G7 C','Am F C G','Dm G7 C','Am Dm E7 Am'];
+const PROGRESSIONS = ['C','Am','C Am','Am F','C F','C G7','C Am F G7','C G Am F','C F G7 C','C F D7 G7','Am F C G','Dm G7 C','Am Dm E7 Am'];
 
 // Songs: each line is "chords:lyric|chords:lyric" (one bar each; 2 chords = split bar)
 const SONGS = [
+  {id:'jingle', xmas:true, title:'Jingle Bells', em:'🔔', lvl:1, bpm:110, beats:4, lines:[
+    'C:Dashing through the|C:snow, in a|C:one-horse open|F:sleigh,',
+    'F:o\'er the fields we|G7:go,|G7:laughing all the|C:way.',
+    'C:Bells on bobtail|C:ring, making|C:spirits|F:bright, what',
+    'F:fun it is to|G7:ride and sing a|G7:sleighing song to-|C:-night, oh!',
+    'C:Jingle bells,|C:jingle bells,|C:jingle all the|C:way!',
+    'F:Oh, what fun it|C:is to ride in a|G7:one-horse open|G7:sleigh, hey!',
+    'C:Jingle bells,|C:jingle bells,|C:jingle all the|C:way!',
+    'F:Oh, what fun it|C:is to ride in a|G7:one-horse open|C:sleigh!']},
+  {id:'housetop', xmas:true, title:'Up on the Housetop', em:'🎅', lvl:1, bpm:100, beats:4, lines:[
+    'C:Up on the housetop|C:reindeer pause,|F:out jumps good old|C:Santa Claus,',
+    'C:down through the chimney|F:with lots of toys,|C G7:all for the little ones\'|C:Christmas joys.',
+    'F:Ho, ho, ho!|C:Who wouldn\'t go?|G7:Ho, ho, ho!|C:Who wouldn\'t go?',
+    'C:Up on the housetop,|F:click, click, click,|C G7:down through the chimney with|C:good Saint Nick.']},
+  {id:'gotell', xmas:true, title:'Go Tell It on the Mountain', em:'⛰️', lvl:1, bpm:100, beats:4, lines:[
+    'C:Go tell it on the|C:mountain,|F:over the hills and|C:everywhere,',
+    'C:Go tell it on the|C:mountain that|G7:Jesus Christ is|C:born!',
+    'C:Go tell it on the|C:mountain,|F:over the hills and|C:everywhere,',
+    'C:Go tell it on the|C:mountain that|G7:Jesus Christ is|C:born!']},
+  {id:'deck', xmas:true, title:'Deck the Halls', em:'🎀', lvl:2, bpm:100, beats:4, lines:[
+    'C:Deck the halls with|C G7:boughs of holly,|C:Fa la la la|G7 C:la, la la la la.',
+    'C:\'Tis the season|C G7:to be jolly,|C:Fa la la la|G7 C:la, la la la la.',
+    'G7:Don we now our|C:gay apparel,|C:Fa la la, la la|G7:la, la la la.',
+    'C:Troll the ancient|F C:Yuletide carol,|F C:Fa la la la|G7 C:la, la la la la!']},
+  {id:'silent', xmas:true, title:'Silent Night', em:'⭐', lvl:2, bpm:90, beats:3, lines:[
+    'C:Si-lent|C:night,|C:ho-ly|C:night,',
+    'G7:All is|G7:calm,|C:all is|C:bright,',
+    'F:Round yon|F:Virgin,|C:Mother and|C:Child,',
+    'F:Holy|F:Infant so|C:tender and|C:mild,',
+    'G7:Sleep in|G7:heavenly|C:pe-|C:-ace,',
+    'C:Sleep in|G7:heavenly|C:pe-|C:-ace.']},
+  {id:'merry', xmas:true, title:'We Wish You a Merry Christmas', em:'🎁', lvl:3, bpm:110, beats:3, lines:[
+    'C:We wish you a merry|F:Christmas, we|D7:wish you a merry|G7:Christmas, we',
+    'C:wish you a merry|Am:Christmas and a|F G7:happy new|C:year!',
+    'C:Oh, bring us some figgy|F:pudding, oh,|D7:bring us some figgy|G7:pudding, oh,',
+    'C:bring us some figgy|Am:pudding, and|F G7:bring it right|C:here!']},
   {id:'row', title:'Row, Row, Row Your Boat', em:'🚣', lvl:1, bpm:90, beats:4, lines:[
     'C:Row, row, row your boat,|C:gently down the stream.',
     'C:Merrily, merrily,|C:merrily, merrily,',
@@ -479,6 +590,29 @@ const LESSONS = [
     {type:'drill', chords:['F','Bb'], label:'Switch drill: F ↔ Bb'},
     {type:'quiz', kind:'ear', pool:CHORD_ORDER, label:'Ear Training on all chords: get 4 out of 5'}]},
 ];
+
+LESSONS.push(
+  {id:'x1', track:'xmas', em:'🔔', title:'Jingle Bells Express', intro:'Three chords, C, F and G7, unlock almost every Christmas carol. Learn them, practise the two switches, then play Jingle Bells. Tip: in the song player tap 🐢 Slow first, then switch to full speed.', steps:[
+    {type:'chords', chords:['C','F','G7'], label:'Learn C, F and G7'},
+    {type:'drill', chords:['C','G7'], label:'Switch drill: C ↔ G7'},
+    {type:'drill', chords:['C','F'], label:'Switch drill: C ↔ F'},
+    {type:'song', song:'jingle', label:'Play "Jingle Bells"'}]},
+  {id:'x2', track:'xmas', em:'🎅', title:'Housetop & Mountain', intro:'Same three chords, two more carols! Get the C → F → G7 → C loop smooth and these songs play themselves.', steps:[
+    {type:'strum', pattern:'down4', bpm:80, chords:'C F G7 C', label:'Strum C → F → G7 → C at 80 BPM, score 70%+'},
+    {type:'song', song:'housetop', label:'Play "Up on the Housetop"'},
+    {type:'song', song:'gotell', label:'Play "Go Tell It on the Mountain"'}]},
+  {id:'x3', track:'xmas', em:'🎀', title:'Deck the Halls', intro:'Some bars change chord halfway through: watch the beat dots under each bar and switch on dot 3.', steps:[
+    {type:'strum', pattern:'du', bpm:70, chords:'C F G7 C', label:'Down-up strum on C → F → G7 → C, score 70%+'},
+    {type:'song', song:'deck', label:'Play "Deck the Halls"'}]},
+  {id:'x4', track:'xmas', em:'⭐', title:'Silent Night', intro:'A gentle waltz in 3/4: count ONE two three and let each strum ring.', steps:[
+    {type:'quiz', kind:'shape', pool:['C','F','G7','Am'], label:'Name That Shape: get 4 out of 5'},
+    {type:'song', song:'silent', label:'Play "Silent Night"'}]},
+  {id:'x5', track:'xmas', em:'🎁', title:'Merry Christmas Finale', intro:'Two new chords for the grand finale: D7 (a mini barre) and Am (one finger).', steps:[
+    {type:'chords', chords:['D7','Am'], label:'Learn D7 and Am'},
+    {type:'drill', chords:['D7','G7'], label:'Switch drill: D7 ↔ G7'},
+    {type:'song', song:'merry', label:'Play "We Wish You a Merry Christmas"'}]}
+);
+const MAIN_COUNT = LESSONS.filter(l=>!l.track).length;
 
 const TITLES = ['Pineapple Picker','Beach Strummer','Luau Rookie','Island Groover','Chord Wrangler','Strum Surfer','Aloha Ace','Uke Hero','Tiki Legend','Ukulele Wizard'];
 const DAILY_GOAL = 50;
@@ -690,8 +824,9 @@ function stopAll(){ strumStop(); songStop(); drillStop(); tunerStop(); QZ.token+
 /* ================= LESSONS & MISSIONS ================= */
 const lst = i => S.lessons[LESSONS[i].id] || (S.lessons[LESSONS[i].id]={done:[]});
 const lessonDone = i => { const st=S.lessons[LESSONS[i].id]; return !!st && LESSONS[i].steps.every((_,k)=>st.done[k]); };
-const lessonUnlocked = i => i===0 || lessonDone(i-1);
-const lessonsDoneCount = () => LESSONS.filter((_,i)=>lessonDone(i)).length;
+const lessonUnlocked = i => !!LESSONS[i].track || i===0 || lessonDone(i-1);
+const lessonsDoneCount = () => LESSONS.filter((L,i)=>!L.track && lessonDone(i)).length;
+const xmasIdx = () => LESSONS.map((_,i)=>i).filter(i=>LESSONS[i].track==='xmas');
 let mission=null; // {li, si, step, done}
 
 function completeStep(li, si){
@@ -723,19 +858,29 @@ function startStep(li, si){
   else if(step.type==='quiz'){ show('games'); openGame(step.kind, step.pool); }
 }
 
+function nodeHTML(i, cur, label){
+  const L=LESSONS[i], st=S.lessons[L.id], n=st?L.steps.filter((_,k)=>st.done[k]).length:0, total=L.steps.length;
+  const done=lessonDone(i), lock=!lessonUnlocked(i);
+  const k=Math.max(1,Math.floor(3*n/total));
+  const stars = done ? '★★★' : n ? '★'.repeat(k)+'☆'.repeat(3-k) : '☆☆☆';
+  return `<button class="node ${done?'done':''} ${lock?'lock':''} ${cur?'cur':''}" data-i="${i}">
+    <span class="orb">${lock?'🔒':L.em}</span>
+    <span><span class="t">${label}${esc(L.title)}</span><br><span class="s"><span class="stars">${stars}</span> · ${n}/${total} steps${cur?' · <b class="go">START HERE</b>':''}</span></span></button>`;
+}
 function renderLearn(){
   renderHeader();
-  const curIdx = LESSONS.findIndex((_,i)=>lessonUnlocked(i) && !lessonDone(i));
-  $('#path').innerHTML = LESSONS.map((L,i)=>{
-    const st=S.lessons[L.id], n=st?L.steps.filter((_,k)=>st.done[k]).length:0, total=L.steps.length;
-    const done=lessonDone(i), lock=!lessonUnlocked(i), cur=i===curIdx;
-    const stars = done ? '★★★' : n ? '★'.repeat(Math.max(1,Math.floor(3*n/total))) + '☆'.repeat(3-Math.max(1,Math.floor(3*n/total))) : '☆☆☆';
-    return `<button class="node ${done?'done':''} ${lock?'lock':''} ${cur?'cur':''}" data-i="${i}">
-      <span class="orb">${lock?'🔒':L.em}</span>
-      <span><span class="t">${i+1}. ${esc(L.title)}</span><br><span class="s"><span class="stars">${stars}</span> · ${n}/${total} steps${cur?' · <b style="color:var(--coral)">START HERE</b>':''}</span></span></button>`;
-  }).join('');
+  const main = LESSONS.map((_,i)=>i).filter(i=>!LESSONS[i].track), xm = xmasIdx();
+  const curIdx = main.find(i=>lessonUnlocked(i) && !lessonDone(i));
+  $('#path').innerHTML = main.map((i,k)=>nodeHTML(i, i===curIdx, `${k+1}. `)).join('');
+  const xcur = xm.find(i=>!lessonDone(i)), xdone = xm.filter(lessonDone).length;
+  const html = `<div class="xcard"><div class="xhead"><div class="xem">🎄</div><div><h2>Christmas Express</h2>
+    <p>Learn 3 chords (C, F and G7) and play 5 carols. Open any lesson, in any order. ${xdone}/${xm.length} done${xdone===xm.length?' 🎉':''}</p></div></div>
+    <div class="path xpath">${xm.map(i=>nodeHTML(i, i===xcur, '')).join('')}</div></div>`;
+  const m=new Date().getMonth(), season = m>=10 || m===0;  // Nov–Jan: show it first
+  $('#xmasTop').innerHTML = season ? html : '';
+  $('#xmasBottom').innerHTML = season ? '' : html;
 }
-$('#path').addEventListener('click', e=>{
+$('#v-learn').addEventListener('click', e=>{
   const b=e.target.closest('.node'); if(!b) return; ac();
   const i=+b.dataset.i;
   if(!lessonUnlocked(i)){ toast('🔒 Finish the previous lesson to unlock this one'); return; }
@@ -758,7 +903,7 @@ function openLesson(li){
         : '';
       return `<div class="step ${ok?'ok':''}"><div class="ck">${ok?'✓':si+1}</div><div class="lbl">${esc(s.label)}${inner}</div>${s.type!=='chords'?`<button class="btn ${ok?'':'primary'}" data-go="${si}">${ok?'Again':'Go'}</button>`:''}</div>`;
     }).join('')}
-    ${lessonDone(li)?'<p style="text-align:center;font-size:1.2rem">🏆 Lesson complete! '+(li<LESSONS.length-1?'The next lesson is unlocked.':'You finished every lesson!')+'</p>':''}
+    ${lessonDone(li)?'<p style="text-align:center;font-size:1.2rem">🏆 Lesson complete! '+(L.track?'🎄 On to the next carol!':li<MAIN_COUNT-1?'The next lesson is unlocked.':'You finished every lesson!')+'</p>':''}
   </div>`;
   document.body.appendChild(sheetEl);
   sheetEl.addEventListener('click', e=>{
@@ -909,7 +1054,7 @@ function renderStrum(){
   $('#sClick').checked=ST.click; $('#sSens').value=ST.sens;
   $('#sModeHelp').textContent = {
     demo:'Listen: the app strums the pattern for you. Play along at your own pace; there is no score.',
-    mic:'Mic score: strum your real uke and the mic checks your timing. The click is muted so the mic only hears you. Wear headphones if you want it on.',
+    mic:'Mic score: strum your real uke on each arrow and the mic checks your timing. The dot below flashes each time a strum is heard. The click is muted so the mic only hears you (wear headphones if you want it on).',
     tap:'Tap score: tap the pad (or press Space) on every arrow to practise the rhythm without a uke.'}[ST.mode];
   $('#sSensRow').hidden = ST.mode!=='mic';
   drawSlots(); const ch=ST.chords.split(' ');
@@ -928,18 +1073,22 @@ $('#sClick').onchange = e=>{ ST.click=e.target.checked; };
 $('#sSens').oninput = e=>{ ST.sens=+e.target.value; };
 $('#sGo').onclick = () => { ac(); if(ST.run) strumStop(); else strumStart(); };
 
-function strumStart(){
+async function strumStart(){
   strumStop();
   const pat=PATTERNS[ST.pattern].slots, chords=ST.chords.split(' '), scoring=ST.mode!=='demo';
-  const run={exp:[], hits:0, bars:4, curBar:-1, curChord:chords[0]};
+  const run={exp:[], hits:0, bars:4, curBar:-1, curChord:chords[0], onsets:0, deltas:[]};
   ST.run=run; $('#sGo').textContent='⏹ Stop'; $('#sResult').textContent='';
   if(ST.mode==='mic'){
-    getMic().then(()=>{ if(ST.run===run) onsetLoop(run); }).catch(()=>{ toast('🎤 Microphone not available here. Switched to Tap mode.'); strumStop(); ST.mode='tap'; renderStrum(); });
+    // Get the mic BEFORE the count-in, so the permission prompt can't eat the first bars
+    $('#sCount').textContent='🎤…';
+    try{ await getMic(); }catch(e){ toast('🎤 Microphone not available here. Switched to Tap mode.'); strumStop(); ST.mode='tap'; renderStrum(); return; }
+    if(ST.run!==run) return;
+    onsetLoop(run);
   }
   run.clock = new Clock({bpm:ST.bpm, sub:2, onTick:(t,time)=>{
     if(t<8){ if(t%2===0){ click(time, t===0); atTime(time,()=>{ if(ST.run===run) $('#sCount').textContent = 4-t/2; }); } return; }
     const s=t-8;
-    if(scoring && s>=run.bars*8){ run.clock.stop(); atTime(time+0.3, ()=>{ if(ST.run===run) strumFinish(run); }); return; }
+    if(scoring && s>=run.bars*8){ run.clock.stop(); atTime(time+0.35, ()=>{ if(ST.run===run) strumFinish(run); }); return; }
     const slot=s%8, bar=Math.floor(s/8), chord=chords[bar%chords.length], next=chords[(bar+1)%chords.length], p=pat[slot];
     if(p && scoring) run.exp.push({time, s, hit:false});
     if(ST.mode==='demo' && p) strumChord(chord, time, p);
@@ -956,30 +1105,55 @@ function strumStart(){
   run.clock.start();
 }
 function registerHit(run, t){
+  // Remember how far off the nearest strum slot this was (used to learn the mic delay)
+  let nd=1;
+  for(const e of run.exp){ const d=t-e.time; if(Math.abs(d)<Math.abs(nd)) nd=d; }
+  if(Math.abs(nd)<0.3) run.deltas.push(nd);
   let best=null, bd=1;
-  for(const e of run.exp){ if(e.hit) continue; const d=t-e.time; if(d>-0.13 && d<0.16 && Math.abs(d)<bd){ bd=Math.abs(d); best=e; } }
+  for(const e of run.exp){ if(e.hit) continue; const d=t-e.time; if(d>-0.15 && d<0.18 && Math.abs(d)<bd){ bd=Math.abs(d); best=e; } }
   if(!best) return;
   best.hit=true; run.hits++;
   if(Math.floor(best.s/8)===run.curBar){ const el=$$('#sSlots .slot')[best.s%8]; if(el) el.classList.add('hit'); }
 }
+const micLat = () => (typeof S.settings.micLat==='number' ? S.settings.micLat : 0.05);
 function onsetLoop(run){
-  let prev=0, last=0;
+  let prev=0, last=0, floor=0.002;
+  const dot=$('#sHeard');
   const loop=()=>{
     if(!mic || ST.run!==run) return;
+    micRAF=requestAnimationFrame(loop);
+    if(ctx.state!=='running') return;
     mic.an.getFloatTimeDomainData(mic.buf);
     const r=rmsTail(mic.buf,512), now=ctx.currentTime;
-    $('#sLevel').style.width = Math.min(100,r*600)+'%';
-    const thr = 0.006 + (1-ST.sens/100)*0.06;
-    if(r>thr && r>prev*1.35+0.003 && now-last>0.09){ last=now; registerHit(run, now-0.035); }
-    prev = prev*0.6 + r*0.4;
-    micRAF=requestAnimationFrame(loop);
+    $('#sLevel').style.width = Math.max(0,Math.min(100,(20*Math.log10(r+1e-9)+70)*1.8))+'%';
+    // Adaptive: a strum is a sudden jump clearly above the room's background noise
+    const factor = 4.5 - 3*(ST.sens/100);          // sensitivity 0..100 -> 4.5x..1.5x the noise floor
+    const gate = Math.max(0.0012, floor*factor);
+    if(r>gate && r>prev*1.25 && now-last>0.1){
+      last=now; run.onsets++;
+      if(dot){ dot.classList.remove('on'); void dot.offsetWidth; dot.classList.add('on'); }
+      registerHit(run, now-micLat());
+    }
+    floor = r<floor ? floor*0.8+r*0.2 : floor+(r-floor)*0.003;
+    prev = prev*0.7 + r*0.3;
   };
   micRAF=requestAnimationFrame(loop);
 }
 function strumFinish(run){
   const total=run.exp.length||1, score=Math.round(100*run.hits/total);
   const stars = score>=95?3:score>=80?2:score>=60?1:0;
-  $('#sResult').innerHTML = `${'⭐'.repeat(stars)||'💪'} ${score}% on time (${run.hits}/${total})${score>=70?' Nice groove!':' Keep practising: try a slower tempo!'}`;
+  let note='';
+  if(ST.mode==='mic'){
+    if(run.onsets===0) note = 'I didn\'t hear any strums: move closer to the iPad or raise Mic sensitivity.';
+    else if(run.deltas.length>=4){
+      // Learn this device's mic delay so the next round lines up better
+      const sorted=[...run.deltas].sort((a,b)=>a-b), med=sorted[sorted.length>>1];
+      S.settings.micLat = Math.max(0, Math.min(0.35, micLat()+med*0.7)); save();
+      if(score<70 && Math.abs(med)>0.06) note = `You were mostly ${med>0?'late':'early'}. I've adjusted the timing, so try again!`;
+    }
+    if(run.onsets>0 && score<70 && !note) note = `I heard ${run.onsets} strums. Follow the moving highlight and strum on each arrow.`;
+  }
+  $('#sResult').innerHTML = `${'⭐'.repeat(stars)||'💪'} ${score}% on time (${run.hits}/${total})${score>=70?' Nice groove!':''}<div class="muted" style="font-size:.9rem;font-weight:500">${esc(note || (score>=70?'':'Keep practising: try a slower tempo!'))}</div>`;
   if(score>S.best.strum){ S.best.strum=score; save(); }
   addXP(Math.round(score/10) + (score>=70?5:0));
   if(score>=90) confetti();
@@ -1013,7 +1187,8 @@ const songChords = s => [...new Set(parseSong(s).flatMap(m=>m.c))];
 function renderSongs(){
   $('#songListView').hidden = !!SP.song; $('#songPlayView').hidden = !SP.song;
   if(SP.song){ renderPlayer(); return; }
-  $('#songList').innerHTML = SONGS.map(s=>`<button class="scard" data-s="${s.id}"><span class="em">${s.em}</span><span style="flex:1"><span class="ti">${esc(s.title)}</span> ${S.songs[s.id]?'✅':''}<br>${songChords(s).map(c=>`<span class="tag">${c}</span>`).join('')} <span class="muted" style="font-size:.8rem">· ${'🎸'.repeat(s.lvl)} · ${s.beats}/4</span></span><span>▶</span></button>`).join('');
+  const card = s=>`<button class="scard" data-s="${s.id}"><span class="em">${s.em}</span><span style="flex:1"><span class="ti">${esc(s.title)}</span> ${S.songs[s.id]?'✅':''}<br>${songChords(s).map(c=>`<span class="tag">${c}</span>`).join('')} <span class="muted" style="font-size:.8rem">· ${'🎸'.repeat(s.lvl)} · ${s.beats}/4</span></span><span>▶</span></button>`;
+  $('#songList').innerHTML = '<h3 class="shead">🎄 Christmas</h3>' + SONGS.filter(s=>s.xmas).map(card).join('') + '<h3 class="shead">🎸 Classics</h3>' + SONGS.filter(s=>!s.xmas).map(card).join('');
 }
 $('#songList').addEventListener('click', e=>{ const b=e.target.closest('[data-s]'); if(b){ ac(); openSong(b.dataset.s); } });
 function openSong(id){ songStop(); SP.song=SONGS.find(s=>s.id===id); SP.bpm=SP.song.bpm; renderSongs(); renderMission(); window.scrollTo(0,0); }
@@ -1024,15 +1199,25 @@ function renderPlayer(){
   $('#spMeta').textContent = `${s.beats}/4 time · chords: ${songChords(s).join(' ')}`;
   $('#spBpm').value=SP.bpm; $('#spBpmV').textContent=SP.bpm; $('#spBacking').checked=SP.backing; $('#spClick').checked=SP.click;
   const cs=songChords(s); $('#spChord').innerHTML = bigChord(meas[0].c[0], cs.length>1?cs[1]:null);
-  $('#spCount').textContent = 'Tap Play. You get a one-bar count-in.';
+  $('#spCount').textContent = 'Tap ▶ Play: you get a one-bar count-in.'; $('#spCount').classList.add('msg');
   let html='', line=-1;
   meas.forEach((m,i)=>{
     if(m.line!==line){ if(line>=0) html+='</div>'; html+='<div class="ln">'; line=m.line; }
     html+=`<div class="meas" id="m${i}"><div class="ch">${m.c.join(' · ')}</div><div class="ly">${esc(m.ly)||'&nbsp;'}</div><div class="dots">${'<i></i>'.repeat(s.beats)}</div></div>`;
   });
   $('#spSheet').innerHTML = html+'</div>';
+  $('#spLearn').innerHTML = `<div class="row" style="justify-content:space-between"><b>Chords in this song</b><span class="row" style="gap:6px"><button class="chip ${SP.bpm<s.bpm?'on':''}" data-speed="slow">🐢 Slow</button><button class="chip ${SP.bpm>=s.bpm?'on':''}" data-speed="full">🎵 Full speed</button></span></div>
+    <div class="minichords">${songChords(s).map(c=>`<button data-chord="${c}" class="${S.heard[c]?'heard':''}">${c}${diagram(c)}</button>`).join('')}</div>
+    <p class="muted" style="font-size:.85rem;margin:6px 0 0">Tap a chord to hear it. To learn fast, play along on 🐢 Slow first, then switch to full speed.</p>`;
   $('#spGo').textContent='▶ Play';
 }
+$('#spLearn').addEventListener('click', e=>{
+  const c=e.target.closest('[data-chord]'); if(c){ hearChord(c.dataset.chord); c.classList.add('heard'); return; }
+  const sp=e.target.closest('[data-speed]'); if(!sp) return;
+  SP.bpm = sp.dataset.speed==='slow' ? Math.round(SP.song.bpm*0.65) : SP.song.bpm;
+  $('#spBpm').value=SP.bpm; $('#spBpmV').textContent=SP.bpm; if(SP.run) SP.run.clock.bpm=SP.bpm;
+  $$('#spLearn [data-speed]').forEach(b=>b.classList.toggle('on', b===sp));
+});
 $('#spBpm').oninput = e=>{ SP.bpm=+e.target.value; $('#spBpmV').textContent=SP.bpm; if(SP.run) SP.run.clock.bpm=SP.bpm; };
 $('#spBacking').onchange = e=>SP.backing=e.target.checked;
 $('#spClick').onchange = e=>SP.click=e.target.checked;
@@ -1041,7 +1226,7 @@ function chordAt(meas, m, beat, bpb){ const M=meas[m]; return (M.c.length>1 && b
 function songStart(){
   songStop();
   const s=SP.song, bpb=s.beats, meas=parseSong(s), total=meas.length*bpb, run={lastM:-1, lastChord:null};
-  SP.run=run; $('#spGo').textContent='⏹ Stop';
+  SP.run=run; $('#spGo').textContent='⏹ Stop'; $('#songPlayView').classList.add('playing'); $('#spCount').classList.remove('msg');
   $$('#spSheet .meas').forEach(e=>e.classList.remove('act','past'));
   run.clock = new Clock({bpm:SP.bpm, sub:1, onTick:(t,time)=>{
     if(t<bpb){ click(time, t===0); atTime(time,()=>{ if(SP.run===run) $('#spCount').textContent = `Count-in: ${t+1}`; }); return; }
@@ -1073,11 +1258,12 @@ function songStart(){
 function songFinish(){
   const s=SP.song, first=!S.songs[s.id];
   S.songs[s.id]=true; save(); addXP(first?30:10); confetti();
-  $('#spCount').textContent = `🎉 You played "${s.title}"! ${first?'+30':'+10'} XP`;
+  $('#songPlayView').classList.remove('playing'); $('#spCount').classList.add('msg'); $('#spCount').textContent = `🎉 You played "${s.title}"! ${first?'+30':'+10'} XP`;
   missionCheck('song', mission && mission.step.song===s.id);
   SP.run=null; $('#spGo').textContent='▶ Play again';
 }
 function songStop(){
+  $('#songPlayView').classList.remove('playing');
   if(!SP.run) return; SP.run.clock.stop(); SP.run=null;
   if($('#spGo')) $('#spGo').textContent='▶ Play';
 }
@@ -1190,14 +1376,15 @@ const BADGES = [
   ['first-chord','🎸','First Chord','Hear your first chord', ()=>Object.keys(S.heard).length>=1],
   ['tuned','🎯','In Tune','Tune all 4 strings', ()=>!!S.flags.tuned],
   ['first-song','🎤','First Song','Finish a song', ()=>Object.keys(S.songs).length>=1],
-  ['collector','📚','Chord Collector','Learn all 13 chords', ()=>Object.keys(S.heard).length>=13],
+  ['collector','📚','Chord Collector','Learn all 14 chords', ()=>CHORD_ORDER.every(c=>S.heard[c])],
+  ['xmas','⛄','Christmas Star','Finish the Christmas Express', ()=>xmasIdx().every(lessonDone)],
   ['songbird','🐦','Songbird','Finish 5 different songs', ()=>Object.keys(S.songs).length>=5],
   ['groove','🥁','Groove Machine','Score 90%+ in Strum Trainer', ()=>S.best.strum>=90],
   ['ears','👂','Golden Ears','Get 5/5 in Ear Training', ()=>!!S.flags.ear5],
   ['streak3','🔥','On Fire','3-day streak', ()=>S.streak>=3],
   ['streak7','🌋','Volcano','7-day streak', ()=>S.streak>=7],
   ['half','🌴','Halfway There','Finish 5 lessons', ()=>lessonsDoneCount()>=5],
-  ['grad','🎓','Uke Graduate','Finish all 10 lessons', ()=>lessonsDoneCount()>=LESSONS.length],
+  ['grad','🎓','Uke Graduate','Finish all 10 lessons', ()=>lessonsDoneCount()>=MAIN_COUNT],
   ['xp1000','💎','Diamond Strummer','Earn 1000 XP', ()=>S.xp>=1000],
 ];
 function checkBadges(){
@@ -1213,8 +1400,8 @@ function renderMe(){
       <div class="stat"><b>${li.level}</b>${esc(li.title)}</div>
       <div class="stat"><b>${S.xp}</b>total XP</div>
       <div class="stat"><b>🔥 ${curStreak()}</b>day streak</div>
-      <div class="stat"><b>${lessonsDoneCount()}/${LESSONS.length}</b>lessons</div>
-      <div class="stat"><b>${Object.keys(S.heard).length}/13</b>chords</div>
+      <div class="stat"><b>${lessonsDoneCount()}/${MAIN_COUNT}</b>lessons</div>
+      <div class="stat"><b>${CHORD_ORDER.filter(c=>S.heard[c]).length}/${CHORD_ORDER.length}</b>chords</div>
       <div class="stat"><b>${Object.keys(S.songs).length}/${SONGS.length}</b>songs</div>
     </div></div>
     <div class="card"><h3>This week</h3><div class="week">${days.map((d,i)=>`<div class="${i===6?'today':''}"><span>${S.days[d.k]||0}</span><i style="height:${Math.round(80*(S.days[d.k]||0)/max)}px"></i>${d.l}</div>`).join('')}</div></div>

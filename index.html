@@ -401,6 +401,7 @@ nav button.on{background:var(--bg)}
         <div class="row" style="justify-content:center">
           <label>Tempo <input type="range" id="spBpm" min="40" max="160" value="80"> <b id="spBpmV">80</b></label>
           <label><input type="checkbox" id="spBacking" checked> App plays along</label>
+          <label id="spMelWrap"><input type="checkbox" id="spMelody" checked> Play the tune</label>
           <label><input type="checkbox" id="spClick"> Click</label>
           <button class="btn primary" id="spGo">▶ Play</button>
         </div>
@@ -484,14 +485,21 @@ const SONGS = [
     '#Chorus', 'C A:line 1|D:|C A:line 2|D:', 'C A:line 3|Em:|Em:♪|Em:♪',
     '#Outro', 'Em:♪|D C:♪|Em:♪|Em:♪']},
   {id:'jingle', xmas:true, title:'Jingle Bells', em:'🔔', lvl:1, bpm:110, beats:4, lines:[
-    'C:Dashing through the|C:snow, in a|C:one-horse open|F:sleigh,',
-    'F:o\'er the fields we|G7:go,|G7:laughing all the|C:way.',
-    'C:Bells on bobtail|C:ring, making|C:spirits|F:bright, what',
-    'F:fun it is to|G7:ride and sing a|G7:sleighing song to-|C:-night, oh!',
-    'C:Jingle bells,|C:jingle bells,|C:jingle all the|C:way!',
-    'F:Oh, what fun it|C:is to ride in a|G7:one-horse open|G7:sleigh, hey!',
-    'C:Jingle bells,|C:jingle bells,|C:jingle all the|C:way!',
-    'F:Oh, what fun it|C:is to ride in a|G7:one-horse open|C:sleigh!']},
+    '#Chorus',
+    'C:Jingle bells,~E4/1 E4/1 E4/2|C:jingle bells,~E4/1 E4/1 E4/2|C:jingle all the~E4/1 G4/1 C4/1.5 D4/.5|C:way!~E4/4',
+    'F:Oh, what fun it~F4/1 F4/1 F4/1.5 F4/.5|C:is to ride in a~F4/1 E4/1 E4/1 E4/.5 E4/.5|G7:one-horse open~E4/1 D4/1 D4/1 E4/1|G7:sleigh, hey!~D4/2 G4/2',
+    'C:Jingle bells,~E4/1 E4/1 E4/2|C:jingle bells,~E4/1 E4/1 E4/2|C:jingle all the~E4/1 G4/1 C4/1.5 D4/.5|C:way!~E4/4',
+    'F:Oh, what fun it~F4/1 F4/1 F4/1.5 F4/.5|C:is to ride in a~F4/1 E4/1 E4/1 E4/.5 E4/.5|G7:one-horse open~G4/1 G4/1 F4/1 D4/1|C:sleigh!~C4/4',
+    '#Verse',
+    'C:Dashing through the~G4/1 E4/1 D4/1 C4/1|C:snow, in a~G4/3 G4/.5 G4/.5|C:one-horse open~G4/1 E4/1 D4/1 C4/1|F:sleigh,~A4/4',
+    'F:o\'er the fields we~A4/1 F4/1 E4/1 D4/1|G7:go,~B4/4|G7:laughing all the~G4/1 G4/1 F4/1 D4/1|C:way.~E4/4',
+    'C:Bells on bobtail~G4/1 E4/1 D4/1 C4/1|C:ring,~G4/4|C:making spirits~G4/1 E4/1 D4/1 C4/1|F:bright, what~A4/3 A4/1',
+    'F:fun it is to~A4/1 F4/1 E4/1 D4/1|G7:ride and sing a~G4/1 G4/1 G4/1 G4/1|G7:sleighing song to-~A4/1 G4/1 F4/1 D4/1|C:-night!~C4/2 R/2',
+    '#Chorus',
+    'C:Jingle bells,~E4/1 E4/1 E4/2|C:jingle bells,~E4/1 E4/1 E4/2|C:jingle all the~E4/1 G4/1 C4/1.5 D4/.5|C:way!~E4/4',
+    'F:Oh, what fun it~F4/1 F4/1 F4/1.5 F4/.5|C:is to ride in a~F4/1 E4/1 E4/1 E4/.5 E4/.5|G7:one-horse open~E4/1 D4/1 D4/1 E4/1|G7:sleigh, hey!~D4/2 G4/2',
+    'C:Jingle bells,~E4/1 E4/1 E4/2|C:jingle bells,~E4/1 E4/1 E4/2|C:jingle all the~E4/1 G4/1 C4/1.5 D4/.5|C:way!~E4/4',
+    'F:Oh, what fun it~F4/1 F4/1 F4/1.5 F4/.5|C:is to ride in a~F4/1 E4/1 E4/1 E4/.5 E4/.5|G7:one-horse open~G4/1 G4/1 F4/1 D4/1|C:sleigh!~C4/4']},
   {id:'housetop', xmas:true, title:'Up on the Housetop', em:'🎅', lvl:1, bpm:100, beats:4, lines:[
     'C:Up on the housetop|C:reindeer pause,|F:out jumps good old|C:Santa Claus,',
     'C:down through the chimney|F:with lots of toys,|C G7:all for the little ones\'|C:Christmas joys.',
@@ -1205,13 +1213,24 @@ $('#sPad').addEventListener('pointerdown', e=>{ e.preventDefault(); tapStrum(); 
 document.addEventListener('keydown', e=>{ if(e.code==='Space' && curView==='strum' && ST.mode==='tap' && ST.run){ e.preventDefault(); tapStrum(); } });
 
 /* ================= SONGS ================= */
-const SP = {song:null, bpm:80, backing:true, click:false, run:null};
+const SP = {song:null, bpm:80, backing:true, melody:true, click:false, run:null};
+function noteMidi(n){ const m=n.match(/^([A-G])([#b]?)(\d)$/); return 12*(+m[3]+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0); }
+function melNote(freq, when, dur){
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.type='triangle'; o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,when); g.gain.exponentialRampToValueAtTime(0.32,when+0.015); g.gain.exponentialRampToValueAtTime(0.0001,when+Math.max(0.15,dur*0.95));
+  o.connect(g); g.connect(master); o.start(when); o.stop(when+dur+0.05);
+}
+function playMelody(str, t0, spb){
+  let t=t0;
+  str.trim().split(/\s+/).forEach(tok=>{ const [n,d]=tok.split('/'), dur=(+d)*spb; if(n!=='R') melNote(mtof(noteMidi(n)), t, dur); t+=dur; });
+}
 function parseSong(song){
   const meas=[]; let sec=null;
   song.lines.forEach((ln,li)=>{
     if(ln[0]==='#'){ sec=ln.slice(1); return; }
     ln.split('|').forEach((m,j)=>{
-      const k=m.indexOf(':'); meas.push({c:m.slice(0,k).trim().split(/\s+/), ly:m.slice(k+1), line:li, sec:j===0?sec:null});
+      const k=m.indexOf(':'), [ly, mel]=m.slice(k+1).split('~'); meas.push({c:m.slice(0,k).trim().split(/\s+/), ly, mel, line:li, sec:j===0?sec:null});
     });
     sec=null;
   }); return meas;
@@ -1230,7 +1249,7 @@ function renderPlayer(){
   const s=SP.song, meas=parseSong(s);
   $('#spTitle').textContent = `${s.em} ${s.title}`;
   $('#spMeta').textContent = `${s.meter||s.beats+'/4'} time · chords: ${songChords(s).join(' ')}`;
-  $('#spBpm').value=SP.bpm; $('#spBpmV').textContent=SP.bpm; $('#spBacking').checked=SP.backing; $('#spClick').checked=SP.click;
+  $('#spBpm').value=SP.bpm; $('#spBpmV').textContent=SP.bpm; $('#spBacking').checked=SP.backing; $('#spMelody').checked=SP.melody; $('#spMelWrap').hidden=!meas.some(m=>m.mel); $('#spClick').checked=SP.click;
   const cs=songChords(s); $('#spChord').innerHTML = bigChord(meas[0].c[0], cs.length>1?cs[1]:null);
   $('#spCount').textContent = 'Tap ▶ Play: you get a one-bar count-in.'; $('#spCount').classList.add('msg');
   let html='', line=-1;
@@ -1253,6 +1272,7 @@ $('#spLearn').addEventListener('click', e=>{
 });
 $('#spBpm').oninput = e=>{ SP.bpm=+e.target.value; $('#spBpmV').textContent=SP.bpm; if(SP.run) SP.run.clock.bpm=SP.bpm; };
 $('#spBacking').onchange = e=>SP.backing=e.target.checked;
+$('#spMelody').onchange = e=>SP.melody=e.target.checked;
 $('#spClick').onchange = e=>SP.click=e.target.checked;
 $('#spGo').onclick = () => { ac(); if(SP.run) songStop(); else songStart(); };
 function chordAt(meas, m, beat, bpb){ const M=meas[m]; return (M.c.length>1 && beat>=Math.ceil(bpb/2)) ? M.c[1] : M.c[0]; }
@@ -1266,7 +1286,8 @@ function songStart(){
     const b=t-bpb;
     if(b>=total){ run.clock.stop(); atTime(time, ()=>{ if(SP.run===run) songFinish(); }); return; }
     const m=Math.floor(b/bpb), beat=b%bpb, chord=chordAt(meas,m,beat,bpb);
-    if(SP.backing){ if(s.pick){ const i=[1,0,2,3,2,0][beat%6]; pluck(i, mtof(OPEN[i]+CHORDS[chord].f[i]), time, beat===0?0.55:0.4); } else strumChord(chord, time, 'D', beat===0?1:0.7); }
+    if(SP.backing){ if(s.pick){ const i=[1,0,2,3,2,0][beat%6]; pluck(i, mtof(OPEN[i]+CHORDS[chord].f[i]), time, beat===0?0.55:0.4); } else strumChord(chord, time, 'D', (beat===0?1:0.7)*(SP.melody&&meas[m].mel?0.6:1)); }
+    if(SP.melody && beat===0 && meas[m].mel) playMelody(meas[m].mel, time, 60/SP.bpm);
     if(SP.click) click(time, beat===0);
     atTime(time, ()=>{
       if(SP.run!==run) return;

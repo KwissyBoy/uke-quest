@@ -120,6 +120,9 @@ nav button.on b{filter:none;transform:scale(1.15)}
 .xcard .node .t{color:#fff}.xcard .node .s{color:#ffe9e4}.xcard .stars{color:#ffd166}.xcard .node .go{color:#ffd166}
 .xcard .node.cur .orb{background:#ffd166;border-color:#e0a800;box-shadow:0 6px 0 #b38600}
 .xpath{padding:8px 0 0}
+.rcard{background:linear-gradient(135deg,#2b2d42 0%,#1b1c2b 60%,#6b2222 100%)}
+.rcard::after{content:"⚡"}
+.sec{font-weight:700;color:var(--teal);margin:8px 0 4px}
 .shead{margin:10px 0 0}
 
 /* sheet */
@@ -308,6 +311,7 @@ nav button.on{background:var(--bg)}
       <div><h2 id="heroTitle">Aloha! 🤙</h2><div id="heroSub">Daily goal: earn 50 XP</div></div>
     </div>
     <div id="xmasTop"></div>
+    <div id="rockCard"></div>
     </div><div class="lcol">
     <h2 class="jhead">Ukulele journey</h2>
     <div class="path" id="path"></div>
@@ -396,7 +400,7 @@ nav button.on{background:var(--bg)}
         <div class="countin" id="spCount" style="text-align:center"></div>
         <div class="row" style="justify-content:center">
           <label>Tempo <input type="range" id="spBpm" min="40" max="160" value="80"> <b id="spBpmV">80</b></label>
-          <label><input type="checkbox" id="spBacking" checked> App strums along</label>
+          <label><input type="checkbox" id="spBacking" checked> App plays along</label>
           <label><input type="checkbox" id="spClick"> Click</label>
           <button class="btn primary" id="spGo">▶ Play</button>
         </div>
@@ -455,9 +459,10 @@ const CHORDS = {
   A7: {f:[0,1,0,0], fg:[0,1,0,0], t:'7th', tip:'One finger: index on the 1st fret of the C string.'},
   E7: {f:[1,2,0,2], fg:[1,2,0,3], t:'7th', tip:'Index on G1, middle on C2, ring on A2.'},
   D7: {f:[2,2,2,3], fg:[1,1,1,2], t:'7th', tip:'Index finger lies flat across G, C and E at fret 2 (a mini barre), middle finger on A3.', barre:{fret:2,from:0,to:2}},
+  B7: {f:[2,3,2,2], fg:[1,2,1,1], t:'7th', tip:'Index finger barres all four strings at fret 2, middle finger on C3.', barre:{fret:2,from:0,to:3}},
   Bb: {f:[3,2,1,1], fg:[3,2,1,1], t:'maj', tip:'Your index finger lies flat across E and A at fret 1 (a barre), middle on C2, ring on G3. The boss chord!', barre:{fret:1,from:2,to:3}},
 };
-const CHORD_ORDER = ['C','Am','F','G','G7','C7','Em','Dm','D','D7','A','A7','E7','Bb'];
+const CHORD_ORDER = ['C','Am','F','G','G7','C7','Em','Dm','D','D7','A','A7','E7','B7','Bb'];
 
 const PATTERNS = {
   slow:   {name:'Slow Downs',  slots:['D','','','','D','','','']},
@@ -470,6 +475,14 @@ const PROGRESSIONS = ['C','Am','C Am','Am F','C F','C G7','C Am F G7','C G Am F'
 
 // Songs: each line is "chords:lyric|chords:lyric" (one bar each; 2 chords = split bar)
 const SONGS = [
+  {id:'nem', rock:true, title:'Nothing Else Matters (Metallica)', em:'🤘', lvl:3, bpm:132, beats:6, meter:'6/8', pick:true,
+   note:'Chords only: the lyrics are copyrighted, so sing from your own lyric sheet. Each "line" marker is one sung line.', lines:[
+    '#Intro: let Em ring', 'Em:♪|Em:♪|Em:♪|Em:♪',
+    '#Verse 1', 'Em:line 1|D C:|Em:line 2|D C:', 'Em:line 3|D C:|G B7:line 4|Em:', 'Em:line 5|D C:|Em:line 6|D C:', 'Em:line 7|D C:|G B7:line 8|Em:',
+    '#Chorus', 'C A:line 1|D:|C A:line 2|D:', 'C A:line 3|Em:|Em:♪|Em:♪',
+    '#Verse 2', 'Em:line 1|D C:|Em:line 2|D C:', 'Em:line 3|D C:|G B7:line 4|Em:', 'Em:line 5|D C:|Em:line 6|D C:', 'Em:line 7|D C:|G B7:line 8|Em:',
+    '#Chorus', 'C A:line 1|D:|C A:line 2|D:', 'C A:line 3|Em:|Em:♪|Em:♪',
+    '#Outro', 'Em:♪|D C:♪|Em:♪|Em:♪']},
   {id:'jingle', xmas:true, title:'Jingle Bells', em:'🔔', lvl:1, bpm:110, beats:4, lines:[
     'C:Dashing through the|C:snow, in a|C:one-horse open|F:sleigh,',
     'F:o\'er the fields we|G7:go,|G7:laughing all the|C:way.',
@@ -611,6 +624,17 @@ LESSONS.push(
     {type:'chords', chords:['D7','Am'], label:'Learn D7 and Am'},
     {type:'drill', chords:['D7','G7'], label:'Switch drill: D7 ↔ G7'},
     {type:'song', song:'merry', label:'Play "We Wish You a Merry Christmas"'}]}
+);
+LESSONS.push(
+  {id:'r1', track:'rock', em:'🤘', title:'Nothing Else Matters: the chords', intro:'Metallica\'s ballad in E minor uses Em, D, C, G, B7 and A. Em, D and C carry most of the song. B7 is a full barre at fret 2, so take it slowly.', steps:[
+    {type:'chords', chords:['Em','D','C'], label:'Learn Em, D and C'},
+    {type:'drill', chords:['Em','D'], label:'Switch drill: Em ↔ D'},
+    {type:'chords', chords:['G','B7','A'], label:'Learn G, B7 and A'},
+    {type:'drill', chords:['C','A'], label:'Switch drill: C ↔ A'}]},
+  {id:'r2', track:'rock', em:'🎸', title:'Nothing Else Matters: play it', intro:'The song is in 6/8: count ONE two three FOUR five six. The app picks one string per beat. Start on 🐢 Slow and follow the line markers.', steps:[
+    {type:'quiz', kind:'shape', pool:['Em','D','C','G','B7','A'], label:'Name That Shape: get 4 out of 5'},
+    {type:'drill', chords:['G','B7'], label:'Switch drill: G ↔ B7'},
+    {type:'song', song:'nem', label:'Play "Nothing Else Matters"'}]}
 );
 const MAIN_COUNT = LESSONS.filter(l=>!l.track).length;
 
@@ -879,6 +903,10 @@ function renderLearn(){
   const m=new Date().getMonth(), season = m>=10 || m===0;  // Nov–Jan: show it first
   $('#xmasTop').innerHTML = season ? html : '';
   $('#xmasBottom').innerHTML = season ? '' : html;
+  const rk = LESSONS.map((_,i)=>i).filter(i=>LESSONS[i].track==='rock'), rcur = rk.find(i=>!lessonDone(i));
+  $('#rockCard').innerHTML = `<div class="xcard rcard"><div class="xhead"><div class="xem">🤘</div><div><h2>Rock Ballad</h2>
+    <p>Nothing Else Matters by Metallica: Em, D, C and gentle picking. ${rk.filter(lessonDone).length}/${rk.length} done</p></div></div>
+    <div class="path xpath">${rk.map(i=>nodeHTML(i, i===rcur, '')).join('')}</div></div>`;
 }
 $('#v-learn').addEventListener('click', e=>{
   const b=e.target.closest('.node'); if(!b) return; ac();
@@ -1179,16 +1207,21 @@ document.addEventListener('keydown', e=>{ if(e.code==='Space' && curView==='stru
 /* ================= SONGS ================= */
 const SP = {song:null, bpm:80, backing:true, click:false, run:null};
 function parseSong(song){
-  const meas=[]; song.lines.forEach((ln,li)=>ln.split('|').forEach(m=>{
-    const k=m.indexOf(':'); meas.push({c:m.slice(0,k).trim().split(/\s+/), ly:m.slice(k+1), line:li});
-  })); return meas;
+  const meas=[]; let sec=null;
+  song.lines.forEach((ln,li)=>{
+    if(ln[0]==='#'){ sec=ln.slice(1); return; }
+    ln.split('|').forEach((m,j)=>{
+      const k=m.indexOf(':'); meas.push({c:m.slice(0,k).trim().split(/\s+/), ly:m.slice(k+1), line:li, sec:j===0?sec:null});
+    });
+    sec=null;
+  }); return meas;
 }
 const songChords = s => [...new Set(parseSong(s).flatMap(m=>m.c))];
 function renderSongs(){
   $('#songListView').hidden = !!SP.song; $('#songPlayView').hidden = !SP.song;
   if(SP.song){ renderPlayer(); return; }
-  const card = s=>`<button class="scard" data-s="${s.id}"><span class="em">${s.em}</span><span style="flex:1"><span class="ti">${esc(s.title)}</span> ${S.songs[s.id]?'✅':''}<br>${songChords(s).map(c=>`<span class="tag">${c}</span>`).join('')} <span class="muted" style="font-size:.8rem">· ${'🎸'.repeat(s.lvl)} · ${s.beats}/4</span></span><span>▶</span></button>`;
-  $('#songList').innerHTML = '<h3 class="shead">🎄 Christmas</h3>' + SONGS.filter(s=>s.xmas).map(card).join('') + '<h3 class="shead">🎸 Classics</h3>' + SONGS.filter(s=>!s.xmas).map(card).join('');
+  const card = s=>`<button class="scard" data-s="${s.id}"><span class="em">${s.em}</span><span style="flex:1"><span class="ti">${esc(s.title)}</span> ${S.songs[s.id]?'✅':''}<br>${songChords(s).map(c=>`<span class="tag">${c}</span>`).join('')} <span class="muted" style="font-size:.8rem">· ${'🎸'.repeat(s.lvl)} · ${s.meter||s.beats+'/4'}</span></span><span>▶</span></button>`;
+  $('#songList').innerHTML = '<h3 class="shead">🎄 Christmas</h3>' + SONGS.filter(s=>s.xmas).map(card).join('') + '<h3 class="shead">🤘 Rock</h3>' + SONGS.filter(s=>s.rock).map(card).join('') + '<h3 class="shead">🎸 Classics</h3>' + SONGS.filter(s=>!s.xmas && !s.rock).map(card).join('');
 }
 $('#songList').addEventListener('click', e=>{ const b=e.target.closest('[data-s]'); if(b){ ac(); openSong(b.dataset.s); } });
 function openSong(id){ songStop(); SP.song=SONGS.find(s=>s.id===id); SP.bpm=SP.song.bpm; renderSongs(); renderMission(); window.scrollTo(0,0); }
@@ -1196,19 +1229,19 @@ $('#spBack').onclick = () => { songStop(); SP.song=null; renderSongs(); };
 function renderPlayer(){
   const s=SP.song, meas=parseSong(s);
   $('#spTitle').textContent = `${s.em} ${s.title}`;
-  $('#spMeta').textContent = `${s.beats}/4 time · chords: ${songChords(s).join(' ')}`;
+  $('#spMeta').textContent = `${s.meter||s.beats+'/4'} time · chords: ${songChords(s).join(' ')}`;
   $('#spBpm').value=SP.bpm; $('#spBpmV').textContent=SP.bpm; $('#spBacking').checked=SP.backing; $('#spClick').checked=SP.click;
   const cs=songChords(s); $('#spChord').innerHTML = bigChord(meas[0].c[0], cs.length>1?cs[1]:null);
   $('#spCount').textContent = 'Tap ▶ Play: you get a one-bar count-in.'; $('#spCount').classList.add('msg');
   let html='', line=-1;
   meas.forEach((m,i)=>{
-    if(m.line!==line){ if(line>=0) html+='</div>'; html+='<div class="ln">'; line=m.line; }
+    if(m.line!==line){ if(line>=0) html+='</div>'; if(m.sec) html+=`<div class="sec">${esc(m.sec)}</div>`; html+='<div class="ln">'; line=m.line; }
     html+=`<div class="meas" id="m${i}"><div class="ch">${m.c.join(' · ')}</div><div class="ly">${esc(m.ly)||'&nbsp;'}</div><div class="dots">${'<i></i>'.repeat(s.beats)}</div></div>`;
   });
   $('#spSheet').innerHTML = html+'</div>';
   $('#spLearn').innerHTML = `<div class="row" style="justify-content:space-between"><b>Chords in this song</b><span class="row" style="gap:6px"><button class="chip ${SP.bpm<s.bpm?'on':''}" data-speed="slow">🐢 Slow</button><button class="chip ${SP.bpm>=s.bpm?'on':''}" data-speed="full">🎵 Full speed</button></span></div>
     <div class="minichords">${songChords(s).map(c=>`<button data-chord="${c}" class="${S.heard[c]?'heard':''}">${c}${diagram(c)}</button>`).join('')}</div>
-    <p class="muted" style="font-size:.85rem;margin:6px 0 0">Tap a chord to hear it. To learn fast, play along on 🐢 Slow first, then switch to full speed.</p>`;
+    <p class="muted" style="font-size:.85rem;margin:6px 0 0">Tap a chord to hear it. To learn fast, play along on 🐢 Slow first, then switch to full speed.${s.note?'<br>'+esc(s.note):''}</p>`;
   $('#spGo').textContent='▶ Play';
 }
 $('#spLearn').addEventListener('click', e=>{
@@ -1233,7 +1266,7 @@ function songStart(){
     const b=t-bpb;
     if(b>=total){ run.clock.stop(); atTime(time, ()=>{ if(SP.run===run) songFinish(); }); return; }
     const m=Math.floor(b/bpb), beat=b%bpb, chord=chordAt(meas,m,beat,bpb);
-    if(SP.backing) strumChord(chord, time, 'D', beat===0?1:0.7);
+    if(SP.backing){ if(s.pick){ const i=[1,0,2,3,2,0][beat%6]; pluck(i, mtof(OPEN[i]+CHORDS[chord].f[i]), time, beat===0?0.55:0.4); } else strumChord(chord, time, 'D', beat===0?1:0.7); }
     if(SP.click) click(time, beat===0);
     atTime(time, ()=>{
       if(SP.run!==run) return;
@@ -1376,7 +1409,7 @@ const BADGES = [
   ['first-chord','🎸','First Chord','Hear your first chord', ()=>Object.keys(S.heard).length>=1],
   ['tuned','🎯','In Tune','Tune all 4 strings', ()=>!!S.flags.tuned],
   ['first-song','🎤','First Song','Finish a song', ()=>Object.keys(S.songs).length>=1],
-  ['collector','📚','Chord Collector','Learn all 14 chords', ()=>CHORD_ORDER.every(c=>S.heard[c])],
+  ['collector','📚','Chord Collector','Learn all 15 chords', ()=>CHORD_ORDER.every(c=>S.heard[c])],
   ['xmas','⛄','Christmas Star','Finish the Christmas Express', ()=>xmasIdx().every(lessonDone)],
   ['songbird','🐦','Songbird','Finish 5 different songs', ()=>Object.keys(S.songs).length>=5],
   ['groove','🥁','Groove Machine','Score 90%+ in Strum Trainer', ()=>S.best.strum>=90],
